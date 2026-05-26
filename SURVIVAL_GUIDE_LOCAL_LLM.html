@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<!--
+    Lauren's Survival Guide v2 - Local LLM + VS Code Edition
+    Author: Lauren Klamm
+    Date: 05/26/2026
+    Target Reader: Lauren (non-technical), running an LLM ON HER OWN
+                   COMPUTER (not the cloud) inside VS Code (not Windsurf).
+    Notes: Companion to SURVIVAL_GUIDE.html. The core workflow (commit,
+           push, FERPA, voice) is the same and lives in the original
+           guide. THIS file covers only what is different: hardware,
+           model choice, Ollama, VS Code extensions, and - most
+           importantly - what to do when the small local model fails at
+           "tool calling" and can't edit files reliably on its own.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lauren Klamm &mdash; Survival Guide (Local LLM Edition)</title>
+    <style>
+        /* Lauren Klamm | 05/26/2026 | Survival Guide v2 stylesheet */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #1a1a2e;
+            background: #f0f0f5;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .page {
+            max-width: 880px;
+            margin: 24px auto;
+            background: white;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        @media print {
+            body { background: white; font-size: 11pt; }
+            .page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; }
+            .no-print { display: none !important; }
+            @page { margin: 0.5in; size: letter; }
+            h2, h3 { page-break-after: avoid; }
+            pre, .callout, .cheat, table { page-break-inside: avoid; }
+            a { color: #1e3a5f; text-decoration: none; }
+        }
+
+        /* HEADER - same palette as v1 but with a slightly different right-side accent
+           so a glance at the top tells you which guide you're reading */
+        .header {
+            background: linear-gradient(135deg, #0f2027 0%, #1e3a5f 50%, #2c5364 100%);
+            color: white;
+            padding: 44px 56px 36px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 280px; height: 100%;
+            background: linear-gradient(135deg, transparent 40%, rgba(99,102,241,0.22) 100%);
+        }
+        .header .eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+        .header .eyebrow .v {
+            background: #6366f1;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-right: 8px;
+            font-size: 11px;
+        }
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            line-height: 1.15;
+        }
+        .header .sub {
+            font-size: 15px;
+            font-weight: 400;
+            color: #cbd5e1;
+            max-width: 660px;
+        }
+        .header .meta {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        .body { padding: 36px 56px 48px; }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-top: 36px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #1e3a5f;
+            scroll-margin-top: 16px;
+        }
+        h2 .num {
+            display: inline-block;
+            background: #1e3a5f;
+            color: #a5b4fc;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 4px;
+            margin-right: 10px;
+            vertical-align: middle;
+            letter-spacing: 1px;
+        }
+
+        h3 { font-size: 16px; font-weight: 600; color: #1e3a5f; margin-top: 22px; margin-bottom: 8px; }
+        h4 { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-top: 14px; margin-bottom: 4px; }
+
+        p { margin-bottom: 12px; color: #334155; }
+        p strong { color: #1e3a5f; }
+
+        ul, ol { margin: 8px 0 14px 22px; color: #334155; }
+        li { margin-bottom: 5px; }
+        li strong { color: #1e293b; }
+
+        a.link { color: #1e3a5f; text-decoration: underline; text-decoration-color: rgba(30,58,95,0.4); font-weight: 500; }
+        a.link:hover { text-decoration-color: #1e3a5f; }
+
+        .toc {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #6366f1;
+            padding: 18px 22px;
+            margin: 18px 0 24px;
+            border-radius: 4px;
+        }
+        .toc h3 {
+            margin-top: 0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+        .toc ol { margin: 0 0 0 20px; }
+        .toc li { margin-bottom: 4px; font-size: 14px; }
+        .toc a { color: #1e3a5f; text-decoration: none; font-weight: 500; }
+        .toc a:hover { text-decoration: underline; }
+
+        .callout {
+            border-left: 4px solid;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+        .callout .label {
+            display: inline-block;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-right: 8px;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .callout.tip { background: #ecfdf5; border-color: #047857; color: #064e3b; }
+        .callout.tip .label { background: #047857; color: white; }
+        .callout.warn { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+        .callout.warn .label { background: #f59e0b; color: white; }
+        .callout.danger { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+        .callout.danger .label { background: #dc2626; color: white; }
+        .callout.example { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+        .callout.example .label { background: #3b82f6; color: white; }
+        .callout.diff { background: #f5f3ff; border-color: #6366f1; color: #312e81; }
+        .callout.diff .label { background: #6366f1; color: white; }
+
+        code, kbd, pre { font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace; }
+        code {
+            background: #f1f5f9;
+            color: #1e3a5f;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        kbd {
+            background: #1e3a5f;
+            color: white;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 12px 0;
+        }
+        pre .c { color: #94a3b8; font-style: italic; }
+        pre .y { color: #fde68a; }
+        pre .p { color: #a5b4fc; }
+
+        .steps { counter-reset: step; list-style: none; margin-left: 0; padding-left: 0; }
+        .steps > li {
+            counter-increment: step;
+            position: relative;
+            padding-left: 42px;
+            margin-bottom: 14px;
+            min-height: 30px;
+        }
+        .steps > li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0; top: 0;
+            width: 28px; height: 28px;
+            background: #6366f1;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 18px;
+            font-size: 14px;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+            color: #1e3a5f;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #1e3a5f;
+        }
+        tr:hover td { background: #f8fafc; }
+
+        .cheat {
+            background: #1e3a5f;
+            color: #f1f5f9;
+            padding: 24px 28px;
+            border-radius: 6px;
+            margin: 20px 0 0;
+        }
+        .cheat h3 {
+            color: #a5b4fc;
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(165,180,252,0.3);
+            padding-bottom: 6px;
+        }
+        .cheat h4 { color: #a5b4fc; margin-top: 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+        .cheat code { background: #0f172a; color: #a5b4fc; }
+        .cheat ul { color: #cbd5e1; }
+        .cheat li strong { color: white; }
+        .cheat p { color: #cbd5e1; }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 18px auto;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 24px;
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-family: inherit;
+        }
+        .btn:hover { background: #2d4a73; }
+        .btn.alt { background: #6366f1; }
+        .btn.alt:hover { background: #4f46e5; }
+
+        hr.divider {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 28px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+
+    <div class="header">
+        <div class="eyebrow"><span class="v">v2</span>Local LLM Edition &middot; VS Code</div>
+        <h1>Survival Guide: Running The AI On Your Own Computer</h1>
+        <div class="sub">A companion to the main Survival Guide. Same goals (edit your resume sites, save, publish). Different tools (a smaller AI running locally, plain VS Code, an extension). Different limitations &mdash; especially around the AI's ability to edit files for you on its own. Read this once before you switch.</div>
+        <div class="meta">Author: Lauren M. Klamm &middot; Last updated: 05/26/2026</div>
+    </div>
+
+    <div class="body">
+
+        <p>Everything in the original <code>SURVIVAL_GUIDE.html</code> still applies: the six-step loop, how Git works, your house style, FERPA rules, the cheat sheet, the glossary. <strong>This guide only covers what changes</strong> when you swap the cloud-based Cascade-in-Windsurf setup for a smaller AI running on your own computer, used through plain VS Code.</p>
+
+        <div class="callout warn">
+            <span class="label">Read this first</span>
+            <p>Local AI is genuinely useful for privacy and offline work, but it is <strong>noticeably weaker</strong> than the cloud assistants. Expect more typos, more confusion about your files, and &mdash; the big one &mdash; <strong>unreliable "tool calling"</strong>, which is what lets the AI edit files for you automatically. We will spend a whole section on that.</p>
+        </div>
+
+        <div class="toc">
+            <h3>Table of Contents</h3>
+            <ol>
+                <li><a href="#sec-1">Why Use a Local LLM At All?</a></li>
+                <li><a href="#sec-2">Honest Hardware Reality Check</a></li>
+                <li><a href="#sec-3">Picking Your Model (the AI itself)</a></li>
+                <li><a href="#sec-4">One-Time Setup (Ollama + VS Code + Continue)</a></li>
+                <li><a href="#sec-5">Tool Calling: What It Is, Why It Fails Locally</a></li>
+                <li><a href="#sec-6">Daily Workflow With Realistic Expectations</a></li>
+                <li><a href="#sec-7">Talking to a Small Local Model Effectively</a></li>
+                <li><a href="#sec-8">When the Model Can't Edit Files: Workarounds</a></li>
+                <li><a href="#sec-9">When Something Goes Wrong (local-specific)</a></li>
+                <li><a href="#sec-10">Glossary Additions</a></li>
+                <li><a href="#sec-11">Cheat Sheet (Local Edition)</a></li>
+            </ol>
+        </div>
+
+        <div class="actions no-print">
+            <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+            <a class="btn alt" href="SURVIVAL_GUIDE.html">Open Main Guide</a>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-1"><span class="num">01</span>Why Use a Local LLM At All?</h2>
+
+        <p>"Local" means the AI brain runs entirely on your own laptop. Nothing you type leaves your computer. Compare that to Cascade in Windsurf, which sends your files to a remote service.</p>
+
+        <h3>Real reasons to switch</h3>
+
+        <ul>
+            <li><strong>Privacy.</strong> Sensitive student-related drafts never touch a cloud. Even though you already keep PII out of your resume pages (per FERPA), some draft notes and brainstorming might mention specifics. Local keeps those on your machine.</li>
+            <li><strong>Offline work.</strong> No internet? Local AI still works.</li>
+            <li><strong>No subscription / no usage limits.</strong> Once installed, it's free to use as much as you want.</li>
+            <li><strong>Curiosity / control.</strong> You see exactly what model you're using and can swap it.</li>
+        </ul>
+
+        <h3>Real reasons NOT to switch</h3>
+
+        <ul>
+            <li><strong>It's slower.</strong> Often 2&ndash;10x slower than Cascade. A small response that took 2 seconds may take 20.</li>
+            <li><strong>It's less accurate.</strong> A local 7-billion-parameter model is genuinely smaller-brained than a frontier cloud model.</li>
+            <li><strong>It hallucinates more.</strong> It will more often invent facts, get your job title wrong, or fabricate file paths. Your <code>LAUREN_FACTS.md</code> file becomes <em>even more important</em>.</li>
+            <li><strong>Tool calling is shaky.</strong> See <a class="link" href="#sec-5">Section 5</a>. The AI's ability to edit your files automatically often breaks. You may need to copy and paste edits yourself.</li>
+        </ul>
+
+        <div class="callout tip">
+            <span class="label">Recommendation</span>
+            <p>Use the local LLM for <strong>drafting, brainstorming, and questions you don't want logged anywhere</strong>. Use cloud Cascade for <strong>actual editing of resume HTML and Git operations</strong> until you have a setup you fully trust. Mixing both is allowed and reasonable.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-2"><span class="num">02</span>Honest Hardware Reality Check</h2>
+
+        <p>Local AI runs on your computer's brain (CPU) or graphics card (GPU). The bigger the AI, the more memory it needs. Here's the truth.</p>
+
+        <h3>How to check what your computer has</h3>
+
+        <ol class="steps">
+            <li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> to open <strong>Task Manager</strong>.</li>
+            <li>Click the <strong>Performance</strong> tab.</li>
+            <li>Click <strong>Memory</strong> on the left. The number at the top is your <strong>RAM</strong> (e.g. "16.0 GB").</li>
+            <li>If there is a <strong>GPU</strong> entry below, click it. Look for <strong>Dedicated GPU memory</strong> &mdash; this is your <strong>VRAM</strong> (e.g. "8.0 GB").</li>
+        </ol>
+
+        <h3>What you can run, in plain English</h3>
+
+        <table>
+            <tr>
+                <th>Your Hardware</th>
+                <th>Realistic Model Size</th>
+                <th>Honest Verdict</th>
+            </tr>
+            <tr>
+                <td>8 GB RAM, no GPU</td>
+                <td>3B model, heavily compressed</td>
+                <td>Painful. The model will be slow and dumb. Not recommended for editing HTML.</td>
+            </tr>
+            <tr>
+                <td>16 GB RAM, no GPU</td>
+                <td>7B model, compressed (Q4)</td>
+                <td>Workable for chat and drafting. Slow. Tool calling unreliable.</td>
+            </tr>
+            <tr>
+                <td>16 GB RAM + 8 GB VRAM</td>
+                <td>7B&ndash;8B model, comfortably</td>
+                <td>Good for daily use. Tool calling sometimes works.</td>
+            </tr>
+            <tr>
+                <td>32 GB RAM + 12 GB VRAM</td>
+                <td>13B&ndash;14B model</td>
+                <td>Real productivity. Tool calling mostly works on the right model.</td>
+            </tr>
+            <tr>
+                <td>32 GB RAM + 24 GB VRAM</td>
+                <td>32B model</td>
+                <td>Excellent. Approaches small cloud models in usefulness.</td>
+            </tr>
+            <tr>
+                <td>64 GB RAM + 24+ GB VRAM</td>
+                <td>70B model, compressed</td>
+                <td>Best you can practically run on a workstation. Slow but smart.</td>
+            </tr>
+        </table>
+
+        <div class="callout danger">
+            <span class="label">If your machine is below 16 GB RAM</span>
+            <p>Stick with cloud Cascade for now. The local models you can fit will frustrate you more than they help.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-3"><span class="num">03</span>Picking Your Model</h2>
+
+        <p>The "model" is the AI itself. There are dozens of free ones. Most of them are <strong>not</strong> good at editing files. You want a model trained for <strong>code and tool use</strong>, not a chat-only model.</p>
+
+        <h3>Recommended models, by use case</h3>
+
+        <table>
+            <tr>
+                <th>Model</th>
+                <th>Size on disk</th>
+                <th>Ollama command</th>
+                <th>Good for</th>
+            </tr>
+            <tr>
+                <td><strong>Qwen 2.5 Coder 7B</strong></td>
+                <td>~5 GB</td>
+                <td><code>ollama pull qwen2.5-coder:7b</code></td>
+                <td>The best small-machine pick. Real code skill, decent tool calling.</td>
+            </tr>
+            <tr>
+                <td><strong>Qwen 2.5 Coder 14B</strong></td>
+                <td>~9 GB</td>
+                <td><code>ollama pull qwen2.5-coder:14b</code></td>
+                <td>Sweet spot if you have 16+ GB RAM and a GPU. Solid editing.</td>
+            </tr>
+            <tr>
+                <td><strong>Llama 3.1 8B Instruct</strong></td>
+                <td>~5 GB</td>
+                <td><code>ollama pull llama3.1:8b</code></td>
+                <td>General-purpose chat. Tool calling supported but rough on this size.</td>
+            </tr>
+            <tr>
+                <td><strong>DeepSeek Coder V2 16B</strong></td>
+                <td>~10 GB</td>
+                <td><code>ollama pull deepseek-coder-v2:16b</code></td>
+                <td>Strong code reasoning. Heavier.</td>
+            </tr>
+            <tr>
+                <td><strong>Codestral 22B</strong></td>
+                <td>~13 GB</td>
+                <td><code>ollama pull codestral</code></td>
+                <td>Excellent code; needs 24 GB VRAM for comfort.</td>
+            </tr>
+        </table>
+
+        <div class="callout tip">
+            <span class="label">Lauren's safe default</span>
+            <p>Start with <code>qwen2.5-coder:7b</code>. It is the best balance of "fits on a normal laptop" and "actually understands HTML and Git." If it feels too slow or too dumb, try <code>qwen2.5-coder:14b</code> next.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-4"><span class="num">04</span>One-Time Setup</h2>
+
+        <h3>4.1 Install Ollama (the engine that runs the model)</h3>
+
+        <ol class="steps">
+            <li>Go to <a class="link" href="https://ollama.com">ollama.com</a> and click <em>Download for Windows</em>.</li>
+            <li>Run the installer. Click Next through the prompts.</li>
+            <li>After install, Ollama runs quietly in the background. You'll see a llama icon in your system tray (bottom-right of the Windows taskbar).</li>
+        </ol>
+
+        <h3>4.2 Download a model</h3>
+
+        <p>Open <strong>PowerShell</strong> (press the Windows key, type "PowerShell", press Enter) and run:</p>
+
+        <pre>ollama pull qwen2.5-coder:7b</pre>
+
+        <p>This downloads about 5 GB. It will take a few minutes. When done, test it:</p>
+
+        <pre>ollama run qwen2.5-coder:7b
+<span class="c"># Type a question, press Enter. Type /bye to exit.</span></pre>
+
+        <h3>4.3 Install VS Code</h3>
+
+        <ol class="steps">
+            <li>Go to <a class="link" href="https://code.visualstudio.com">code.visualstudio.com</a>.</li>
+            <li>Click <em>Download for Windows</em>.</li>
+            <li>Run the installer. <strong>Important:</strong> on the "Select Additional Tasks" screen, check <em>"Add to PATH"</em> and <em>"Register Code as an editor for supported file types"</em>.</li>
+        </ol>
+
+        <div class="callout warn">
+            <span class="label">VS Code is not the same as Windsurf</span>
+            <p>Windsurf is built on top of VS Code, so they look similar. But VS Code does <strong>not</strong> include Cascade. The chat panel you'll use here comes from a separate extension you install in step 4.4.</p>
+        </div>
+
+        <h3>4.4 Install the Continue extension</h3>
+
+        <p><strong>Continue</strong> is the most polished open-source AI extension for VS Code that talks to local models. It is what gives you a chat panel.</p>
+
+        <ol class="steps">
+            <li>Open VS Code.</li>
+            <li>Click the <strong>Extensions</strong> icon in the left sidebar (looks like four squares).</li>
+            <li>Search for <strong>Continue</strong>.</li>
+            <li>Click the one published by <strong>Continue</strong> (verified). Click <em>Install</em>.</li>
+            <li>After install, click the new <strong>Continue</strong> icon in the left sidebar.</li>
+            <li>When asked, choose <em>Local model</em>. Pick <em>Ollama</em>. Pick the model you downloaded (<code>qwen2.5-coder:7b</code>).</li>
+        </ol>
+
+        <h3>4.5 Optional: install Cline if you want agentic editing</h3>
+
+        <p><strong>Cline</strong> is a more aggressive extension that tries to edit your files automatically, run terminal commands, and complete multi-step tasks &mdash; like Cascade does. <strong>This is also where tool calling failures will hit you hardest.</strong> Recommended only after you've tried Continue and want more.</p>
+
+        <ol class="steps">
+            <li>Extensions panel &rarr; search <strong>Cline</strong> &rarr; install.</li>
+            <li>Open Cline. In its settings, choose <em>Ollama</em> as the API Provider.</li>
+            <li>Pick a model <strong>known for tool calling</strong>: <code>qwen2.5-coder:14b</code> or larger. Cline on a 7B model will frustrate you.</li>
+        </ol>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-5"><span class="num">05</span>Tool Calling: What It Is, Why It Fails Locally</h2>
+
+        <p>This is the most important section in the whole guide. Read it twice.</p>
+
+        <h3>What "tool calling" means</h3>
+
+        <p>When the AI says "let me edit <code>index.html</code> for you" and then actually does it, that's a <strong>tool call</strong>. The AI is calling a programming tool the extension provides &mdash; "edit this file", "run this terminal command", "read these lines." Cloud assistants like Cascade do this constantly and reliably.</p>
+
+        <h3>Why it breaks on small local models</h3>
+
+        <p>Tool calls have to be formatted in a very precise machine-readable way (called JSON). Big models do this well because they were trained on millions of examples. Small models <strong>often get the format slightly wrong</strong>, which causes the extension to either:</p>
+
+        <ul>
+            <li>Refuse to apply the edit (best case &mdash; you see an error and can retry).</li>
+            <li>Apply a corrupted edit (worst case &mdash; you have to clean up).</li>
+            <li>Hang silently (you wait 30 seconds, give up, restart).</li>
+        </ul>
+
+        <h3>Symptoms that tool calling is failing</h3>
+
+        <ul>
+            <li>The AI says "I'll edit the file..." but nothing in the file changes.</li>
+            <li>The AI prints a giant block of <code>{"tool":...}</code> JSON in the chat instead of doing anything.</li>
+            <li>The AI changes the wrong file or the wrong section.</li>
+            <li>The edit appears, but the file is now broken (the AI rewrote it incompletely).</li>
+            <li>You get a popup error mentioning "function call" or "schema" or "JSON parse."</li>
+        </ul>
+
+        <div class="callout danger">
+            <span class="label">Always do this when using a local model</span>
+            <p><strong>Open the file before you ask the AI to edit it.</strong> After the AI claims to be done, <strong>look at the file with your own eyes.</strong> Compare. If anything looks wrong, do not commit. Use VS Code's <em>File &rarr; Revert File</em> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, then type "Revert File") to undo.</p>
+        </div>
+
+        <h3>Models with the best chance of tool calling working</h3>
+
+        <p>If tool calling is unreliable on your current model, the fix is usually a smarter model. From best to worst, locally:</p>
+
+        <ol>
+            <li><strong>Qwen 2.5 Coder 14B+</strong> &mdash; most reliable small-ish option.</li>
+            <li><strong>Llama 3.1 70B</strong> (if you have a workstation) &mdash; very reliable.</li>
+            <li><strong>DeepSeek Coder V2 16B</strong> &mdash; good code, decent tools.</li>
+            <li><strong>Qwen 2.5 Coder 7B</strong> &mdash; sometimes works.</li>
+            <li><strong>Llama 3.1 8B</strong> &mdash; sometimes works for simple edits.</li>
+            <li><strong>Anything 3B or smaller</strong> &mdash; effectively never works for tool calling.</li>
+        </ol>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-6"><span class="num">06</span>Daily Workflow With Realistic Expectations</h2>
+
+        <p>The six-step loop from the main guide still applies, but with these adjustments:</p>
+
+        <ol class="steps">
+            <li><strong>Open VS Code</strong> &rarr; <em>File &rarr; Open Folder</em> &rarr; pick a project (e.g. <code>Drama-sync</code>).</li>
+            <li><strong>Open Continue</strong> (left sidebar). Confirm it shows your local model in the bottom of the chat panel.</li>
+            <li><strong>Open the file you want to edit</strong> in the editor. Don't rely on the AI to find it.</li>
+            <li><strong>Highlight the section</strong> you want changed. Press <kbd>Ctrl</kbd> + <kbd>L</kbd> to send the highlighted text to the chat. Then type your instruction. (This is much more reliable than asking the AI to find things on its own.)</li>
+            <li><strong>Read the AI's response carefully.</strong> If it shows you a new version of the section, you may need to copy it yourself. If it claims to have edited the file, <strong>verify by looking at the file</strong>.</li>
+            <li><strong>Save</strong> with <kbd>Ctrl</kbd> + <kbd>S</kbd>.</li>
+            <li><strong>Open the terminal</strong> in VS Code (<kbd>Ctrl</kbd> + <kbd>`</kbd>) and run the four Git commands yourself: <code>git status</code>, <code>git add .</code>, <code>git commit -m "..."</code>, <code>git push</code>. <em>Don't trust a 7B model to run Git for you.</em></li>
+        </ol>
+
+        <div class="callout tip">
+            <span class="label">Highlight first, ask second</span>
+            <p>Local models do dramatically better when they don't have to find things. <strong>Highlight the exact lines you want changed</strong> before sending. This skips the part where they hallucinate file contents.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-7"><span class="num">07</span>Talking to a Small Local Model Effectively</h2>
+
+        <p>Local models respond differently than Cascade. Adapt how you ask.</p>
+
+        <h3>Do</h3>
+
+        <ul>
+            <li><strong>Be very specific.</strong> "Replace this paragraph with: [exact text]" works better than "rewrite this nicer."</li>
+            <li><strong>Give one task at a time.</strong> Not three.</li>
+            <li><strong>Paste the relevant text into the chat.</strong> Don't expect the model to remember what's in your file.</li>
+            <li><strong>Paste the survival kit's facts file</strong> (<code>LAUREN_FACTS.md</code>) directly into the chat at the start of a session. Local models can't reliably "go find and read" your survival kit on their own.</li>
+            <li><strong>Ask for output in a fixed format.</strong> "Reply with only the new HTML, between <code>&lt;!-- START --&gt;</code> and <code>&lt;!-- END --&gt;</code> markers."</li>
+            <li><strong>Restart the chat session</strong> when it gets confused. Local models lose track of long conversations faster than cloud ones.</li>
+        </ul>
+
+        <h3>Don't</h3>
+
+        <ul>
+            <li><strong>Don't ask multi-part questions.</strong> "Update my email everywhere, fix the date on the header, and rewrite the summary" will produce one of those three poorly. Do them one at a time.</li>
+            <li><strong>Don't trust facts the model volunteers.</strong> If it says "your email is [email]", verify against <code>LAUREN_FACTS.md</code>.</li>
+            <li><strong>Don't ask it to "make the website better."</strong> It will redesign things you didn't want redesigned.</li>
+            <li><strong>Don't let it run Git commands</strong> unless you've watched it succeed at the same task three times in a row. Run Git yourself.</li>
+        </ul>
+
+        <h3>The "context dump" first message</h3>
+
+        <p>Paste this at the start of every session with a local model:</p>
+
+        <div class="callout example">
+            <span class="label">Copy &amp; paste opener</span>
+            <p>"You are helping Lauren Klamm edit her HTML resume website. The author's full name is Lauren M. Klamm. Email: renklamm2@gmail.com. Current job title: Instructional Paraprofessional at Winding Creek Elementary, Stafford County Public Schools. Do not invent other facts. House style: single-file HTML, Inter font, navy/teal/gold palette. Never publish real student names or scores (FERPA). When I ask you to edit, reply with the exact full new version of the section between markers <code>&lt;!-- BEGIN EDIT --&gt;</code> and <code>&lt;!-- END EDIT --&gt;</code> so I can paste it in. Confirm you understand."</p>
+        </div>
+
+        <p>That single block fixes about 80% of the small-model failure modes.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-8"><span class="num">08</span>When the Model Can't Edit Files: Workarounds</h2>
+
+        <p>If tool calling is broken (Section 5), you have three good fallbacks. They are listed from least to most setup effort.</p>
+
+        <h3>Workaround A: Manual copy-paste (always works)</h3>
+
+        <ol class="steps">
+            <li>Highlight the section in the file. <kbd>Ctrl</kbd> + <kbd>L</kbd> to send to chat.</li>
+            <li>Ask: "Reply with only the new version of this section, nothing else."</li>
+            <li>The AI prints the new version in the chat.</li>
+            <li>Select it, copy with <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
+            <li>Back in the editor, with the original section still highlighted, paste with <kbd>Ctrl</kbd> + <kbd>V</kbd>. <kbd>Ctrl</kbd> + <kbd>S</kbd> to save.</li>
+        </ol>
+
+        <p>Slow but bulletproof. Works on any model that can produce text at all.</p>
+
+        <h3>Workaround B: Use Aider (better at edits, no fancy tool calling needed)</h3>
+
+        <p><strong>Aider</strong> is a separate program that uses old-school <em>diff format</em> for edits, which small models handle far better than JSON tool calls. It runs in a terminal next to VS Code, not as an extension.</p>
+
+        <ol class="steps">
+            <li>Make sure Python is installed (see the main guide).</li>
+            <li>In PowerShell, run: <code>pip install aider-chat</code>.</li>
+            <li>From inside your project folder, run: <code>aider --model ollama/qwen2.5-coder:14b</code>.</li>
+            <li>Tell it which files to edit: <code>/add index.html</code>.</li>
+            <li>Type your request in plain English. Aider edits the file and even commits to Git when you confirm.</li>
+        </ol>
+
+        <p>Aider is the most reliable way to use a local model for code edits today.</p>
+
+        <h3>Workaround C: Use a stronger model</h3>
+
+        <p>If your hardware can handle 14B or 32B, just upgrade. Tool calling reliability roughly doubles every doubling of model size.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-9"><span class="num">09</span>When Something Goes Wrong (local-specific)</h2>
+
+        <h3>9.1 "Ollama is not running" or connection refused</h3>
+        <p>The Ollama background service stopped. Right-click the llama icon in your system tray and choose <em>Quit</em>, then start Ollama again from the Start Menu. Or in PowerShell: <code>ollama serve</code>.</p>
+
+        <h3>9.2 The AI is incredibly slow</h3>
+        <p>The model is too big for your hardware and is using your hard drive instead of RAM. Try a smaller model: <code>ollama pull qwen2.5-coder:7b</code>. Or close other heavy programs (Chrome especially).</p>
+
+        <h3>9.3 The AI's answers are nonsense or repeat themselves</h3>
+        <p>The model lost the thread. Click the "new chat" button in Continue. Re-paste your context-dump opener.</p>
+
+        <h3>9.4 The AI keeps saying "I cannot help with that" for normal requests</h3>
+        <p>You picked a chat-only "safety-tuned" model not meant for code. Switch to a Coder model (<code>qwen2.5-coder</code>, <code>deepseek-coder-v2</code>, or <code>codestral</code>).</p>
+
+        <h3>9.5 Disk full</h3>
+        <p>Models are big. Each one is 5&ndash;15 GB. List what you have with <code>ollama list</code>. Remove one with <code>ollama rm modelname</code>.</p>
+
+        <h3>9.6 The AI edited my file and broke it</h3>
+        <p>In VS Code: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> &rarr; type "Revert File" &rarr; Enter. This restores the file to its last saved state. If you'd already saved the broken version: in the terminal, run <code>git checkout -- index.html</code> (replace with your filename) to restore the last committed version.</p>
+
+        <h3>9.7 GPU not detected / running on CPU only</h3>
+        <p>Ollama uses NVIDIA GPUs by default; AMD/Intel GPU support is patchier. Check with <code>ollama ps</code> &mdash; if it says "100% CPU", you're not on the GPU. This is fine for small models; just expect slower responses.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-10"><span class="num">10</span>Glossary Additions</h2>
+
+        <p>Terms specific to this setup. (For general words like "commit" and "push", see the main guide.)</p>
+
+        <table>
+            <tr><th>Word</th><th>Plain English</th></tr>
+            <tr><td><strong>Aider</strong></td><td>A terminal program that uses local models to edit files reliably. Workaround when tool calling fails.</td></tr>
+            <tr><td><strong>Cline</strong></td><td>An aggressive VS Code extension that tries to edit files and run commands automatically. Powerful but fragile on small models.</td></tr>
+            <tr><td><strong>Continue</strong></td><td>The most beginner-friendly VS Code extension for chatting with a local model.</td></tr>
+            <tr><td><strong>context window</strong></td><td>How much text the model can keep in mind at once. Local models have small ones &mdash; that's why long sessions get confused.</td></tr>
+            <tr><td><strong>extension</strong></td><td>A plug-in that adds features to VS Code. You install Continue and/or Cline as extensions.</td></tr>
+            <tr><td><strong>function calling</strong></td><td>Same thing as tool calling. The AI's ability to invoke real tools (edit file, run command) instead of just talking.</td></tr>
+            <tr><td><strong>hallucination</strong></td><td>When the AI confidently makes something up. Worse on small local models.</td></tr>
+            <tr><td><strong>JSON</strong></td><td>A strict text format used by tool calls. Small models often get it slightly wrong, which breaks tool calling.</td></tr>
+            <tr><td><strong>LLM</strong></td><td>Large Language Model. The AI itself.</td></tr>
+            <tr><td><strong>local</strong></td><td>Running on your own computer, not in the cloud. Private and free, but smaller and slower.</td></tr>
+            <tr><td><strong>Ollama</strong></td><td>The free program that runs the AI brain on your computer. Background app.</td></tr>
+            <tr><td><strong>parameters</strong></td><td>The "size" of the AI brain. 7B = 7 billion parameters. Bigger = smarter but heavier.</td></tr>
+            <tr><td><strong>quantization</strong> / <strong>Q4</strong></td><td>Compressing the model so it fits in less memory. Q4 is the typical "good enough" level. You usually don't have to think about it.</td></tr>
+            <tr><td><strong>RAM</strong></td><td>Your computer's working memory.</td></tr>
+            <tr><td><strong>tool calling</strong></td><td>The AI saying "I want to edit file X" and the editor actually doing it. Often broken on small models.</td></tr>
+            <tr><td><strong>VRAM</strong></td><td>Your graphics card's working memory. More VRAM = bigger model fits without slowing down.</td></tr>
+            <tr><td><strong>VS Code</strong></td><td>Microsoft's free code editor. Different from Windsurf (which is built on top of VS Code).</td></tr>
+        </table>
+
+        <hr class="divider">
+
+        <!-- ===================================================== -->
+        <h2 id="sec-11"><span class="num">11</span>Cheat Sheet (Local Edition)</h2>
+
+        <div class="cheat">
+            <h3>Local LLM + VS Code &mdash; Daily Loop</h3>
+            <ol>
+                <li>Confirm Ollama is running (llama icon in tray).</li>
+                <li>Open VS Code &rarr; <em>File &rarr; Open Folder</em> &rarr; project.</li>
+                <li>Open the file you want to edit. <strong>Highlight the exact section.</strong></li>
+                <li><kbd>Ctrl</kbd>+<kbd>L</kbd> to send to chat. Type ONE specific request.</li>
+                <li><strong>Verify the change with your eyes.</strong> Don't trust silence.</li>
+                <li><kbd>Ctrl</kbd>+<kbd>S</kbd> to save.</li>
+                <li><kbd>Ctrl</kbd>+<kbd>`</kbd> for terminal. Run Git yourself: <code>git add .</code>, <code>git commit -m "..."</code>, <code>git push</code>.</li>
+            </ol>
+
+            <h4>Context-Dump Opener</h4>
+            <p>Paste at start of every session: name, email, job title, "do not invent facts", "reply with only the new section between markers."</p>
+
+            <h4>If Tool Calling Fails</h4>
+            <ul>
+                <li>Use <strong>copy-paste</strong>: ask for "only the new version", paste it yourself.</li>
+                <li>Try <strong>Aider</strong>: <code>aider --model ollama/qwen2.5-coder:14b</code></li>
+                <li>Upgrade model: 7B &rarr; 14B &rarr; 32B doubles reliability each step.</li>
+            </ul>
+
+            <h4>Recovery Commands</h4>
+            <ul>
+                <li>File got corrupted, not yet saved: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> &rarr; "Revert File"</li>
+                <li>Saved but not committed: <code>git checkout -- index.html</code></li>
+                <li>Already committed bad version: <code>git revert HEAD</code> then <code>git push</code></li>
+                <li>Ollama hung: PowerShell &rarr; <code>ollama serve</code></li>
+                <li>Chat is confused: start a new chat, re-paste opener.</li>
+            </ul>
+
+            <h4>Models, Best to Worst (for editing)</h4>
+            <ul>
+                <li>Qwen 2.5 Coder 32B &gt; 14B &gt; 7B</li>
+                <li>DeepSeek Coder V2 16B</li>
+                <li>Codestral 22B</li>
+                <li>Llama 3.1 70B (workstations only)</li>
+                <li>Anything below 7B: chat only, no editing.</li>
+            </ul>
+
+            <h4>Never</h4>
+            <ul>
+                <li><strong>Never</strong> commit a file you haven't visually verified after a local AI edit.</li>
+                <li><strong>Never</strong> let a 7B model run <code>git push --force</code> or any destructive command.</li>
+                <li><strong>Never</strong> assume the model remembered something from earlier in the chat &mdash; re-paste it.</li>
+                <li><strong>Never</strong> mix this guide's workflow with the cloud guide's in the same session. Pick one per project per day.</li>
+            </ul>
+
+            <h4>If Lost</h4>
+            <p>Re-read Section 5 (tool calling) and Section 7 (how to talk to it). 90% of local-AI frustration comes from those two areas.</p>
+        </div>
+
+    </div>
+</div>
+
+<div class="actions no-print">
+    <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+    <a class="btn alt" href="SURVIVAL_GUIDE.html">Open Main Guide</a>
+</div>
+
+</body>
+</html>

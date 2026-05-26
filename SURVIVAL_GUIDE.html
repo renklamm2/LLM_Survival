@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<!--
+    Lauren's Survival Guide - Non-Technical User Manual
+    Author: Lauren Klamm
+    Date: 05/26/2026
+    Target Reader: Lauren (non-technical) - everything she needs to keep
+                   working with an LLM in an IDE on her HTML resume sites
+                   without prior coding, git, or web knowledge.
+    Notes: Single-file HTML. Same palette as the resume pages (navy/teal +
+           gold). Heavy use of callout boxes, plain-English glossary, and
+           a printable cheat sheet at the end.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lauren Klamm &mdash; Survival Guide</title>
+    <style>
+        /* Lauren Klamm | 05/26/2026 | Survival Guide stylesheet */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #1a1a2e;
+            background: #f0f0f5;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .page {
+            max-width: 880px;
+            margin: 24px auto;
+            background: white;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        @media print {
+            body { background: white; font-size: 11pt; }
+            .page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; }
+            .no-print { display: none !important; }
+            @page { margin: 0.5in; size: letter; }
+            h2 { page-break-after: avoid; }
+            h3 { page-break-after: avoid; }
+            pre, .callout, .cheat { page-break-inside: avoid; }
+            a { color: #1e3a5f; text-decoration: none; }
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #0f2027 0%, #1e3a5f 50%, #2c5364 100%);
+            color: white;
+            padding: 44px 56px 36px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 280px; height: 100%;
+            background: linear-gradient(135deg, transparent 40%, rgba(250,204,21,0.18) 100%);
+        }
+        .header .eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #fde68a;
+            margin-bottom: 8px;
+        }
+        .header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            line-height: 1.15;
+        }
+        .header .sub {
+            font-size: 15px;
+            font-weight: 400;
+            color: #cbd5e1;
+            max-width: 640px;
+        }
+        .header .meta {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        /* BODY */
+        .body { padding: 36px 56px 48px; }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-top: 36px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #1e3a5f;
+            scroll-margin-top: 16px;
+        }
+        h2 .num {
+            display: inline-block;
+            background: #1e3a5f;
+            color: #fde68a;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 4px;
+            margin-right: 10px;
+            vertical-align: middle;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-top: 22px;
+            margin-bottom: 8px;
+        }
+
+        h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+
+        p { margin-bottom: 12px; color: #334155; }
+        p strong { color: #1e3a5f; }
+
+        ul, ol { margin: 8px 0 14px 22px; color: #334155; }
+        li { margin-bottom: 5px; }
+        li strong { color: #1e293b; }
+
+        a.link { color: #1e3a5f; text-decoration: underline; text-decoration-color: rgba(30,58,95,0.4); font-weight: 500; }
+        a.link:hover { text-decoration-color: #1e3a5f; }
+
+        /* TABLE OF CONTENTS */
+        .toc {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #1e3a5f;
+            padding: 18px 22px;
+            margin: 18px 0 24px;
+            border-radius: 4px;
+        }
+        .toc h3 {
+            margin-top: 0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+        .toc ol { margin: 0 0 0 20px; }
+        .toc li { margin-bottom: 4px; font-size: 14px; }
+        .toc a { color: #1e3a5f; text-decoration: none; font-weight: 500; }
+        .toc a:hover { text-decoration: underline; }
+
+        /* CALLOUT BOXES */
+        .callout {
+            border-left: 4px solid;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+        .callout .label {
+            display: inline-block;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-right: 8px;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+
+        .callout.tip { background: #ecfdf5; border-color: #047857; color: #064e3b; }
+        .callout.tip .label { background: #047857; color: white; }
+
+        .callout.warn { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+        .callout.warn .label { background: #f59e0b; color: white; }
+
+        .callout.danger { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+        .callout.danger .label { background: #dc2626; color: white; }
+
+        .callout.example { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+        .callout.example .label { background: #3b82f6; color: white; }
+
+        .callout.plain { background: #f8fafc; border-color: #64748b; color: #334155; }
+        .callout.plain .label { background: #64748b; color: white; }
+
+        /* CODE */
+        code, kbd, pre {
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+        }
+        code {
+            background: #f1f5f9;
+            color: #1e3a5f;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        kbd {
+            background: #1e3a5f;
+            color: white;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 12px 0;
+        }
+        pre .c { color: #94a3b8; font-style: italic; }   /* comment */
+        pre .y { color: #fde68a; }                         /* yellow accent */
+
+        /* STEP-BY-STEP NUMBERED PROCEDURE */
+        .steps {
+            counter-reset: step;
+            list-style: none;
+            margin-left: 0;
+            padding-left: 0;
+        }
+        .steps > li {
+            counter-increment: step;
+            position: relative;
+            padding-left: 42px;
+            margin-bottom: 14px;
+            min-height: 30px;
+        }
+        .steps > li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0; top: 0;
+            width: 28px; height: 28px;
+            background: #1e3a5f;
+            color: #fde68a;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 18px;
+            font-size: 14px;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+            color: #1e3a5f;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #1e3a5f;
+        }
+        tr:hover td { background: #f8fafc; }
+
+        /* CHEAT SHEET */
+        .cheat {
+            background: #1e3a5f;
+            color: #f1f5f9;
+            padding: 24px 28px;
+            border-radius: 6px;
+            margin: 20px 0 0;
+        }
+        .cheat h3 {
+            color: #fde68a;
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(253,230,138,0.3);
+            padding-bottom: 6px;
+        }
+        .cheat h4 { color: #fde68a; margin-top: 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+        .cheat code { background: #0f172a; color: #fde68a; }
+        .cheat ul { color: #cbd5e1; }
+        .cheat li strong { color: white; }
+        .cheat p { color: #cbd5e1; }
+
+        /* ACTIONS (top-of-page buttons) */
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 18px auto;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 24px;
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-family: inherit;
+        }
+        .btn:hover { background: #2d4a73; }
+
+        hr.divider {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 28px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="eyebrow">Survival Guide &middot; v1</div>
+        <h1>Lauren's No-Coding-Required Manual</h1>
+        <div class="sub">Everything you need to keep updating, saving, and publishing your resume websites &mdash; even if you have never written a line of code, used Git, or worked with an AI assistant before. Read it once. Keep it open while you work.</div>
+        <div class="meta">Author: Lauren M. Klamm &middot; Last updated: 05/26/2026</div>
+    </div>
+
+    <!-- BODY -->
+    <div class="body">
+
+        <p>This guide is written assuming <strong>you do not know any coding</strong>. That is fine. You don't need to. Your job is to <em>describe what you want in plain English</em> to your AI assistant, then follow a small handful of steps to save and publish the result. The AI does the typing. You do the deciding.</p>
+
+        <div class="callout tip">
+            <span class="label">How to use this guide</span>
+            <p>Don't try to memorize this. The first time, read sections <strong>1, 2, and 3</strong> in order. Then bookmark the page. Whenever you're stuck, jump to the section that matches your question. The <strong>Cheat Sheet</strong> at the very end is the only thing you'll eventually keep printed next to your computer.</p>
+        </div>
+
+        <!-- TOC -->
+        <div class="toc">
+            <h3>Table of Contents</h3>
+            <ol>
+                <li><a href="#sec-1">What All Of This Actually Is</a></li>
+                <li><a href="#sec-2">The Big Picture in 30 Seconds</a></li>
+                <li><a href="#sec-3">One-Time Setup (you only do this once, ever)</a></li>
+                <li><a href="#sec-4">Your Daily Workflow</a></li>
+                <li><a href="#sec-5">How to Talk to the AI Assistant</a></li>
+                <li><a href="#sec-6">Saving Your Work (committing) and Publishing It (pushing)</a></li>
+                <li><a href="#sec-7">Looking at Your Live Website</a></li>
+                <li><a href="#sec-8">When Something Goes Wrong</a></li>
+                <li><a href="#sec-9">The Files In Your <code>LLM_Survival</code> Folder</a></li>
+                <li><a href="#sec-10">Glossary (every weird word, in plain English)</a></li>
+                <li><a href="#sec-11">Cheat Sheet (the printable bit)</a></li>
+            </ol>
+        </div>
+
+        <div class="actions no-print">
+            <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-1"><span class="num">01</span>What All Of This Actually Is</h2>
+
+        <p>You have a few websites that show off your professional work as a resume. Each website is a small <strong>folder of files</strong> on your computer. The most important file in each folder is called <code>index.html</code> &mdash; that's the main page. The other files (like <code>performance-data.html</code>) are extra pages linked from the main one.</p>
+
+        <p>Those folders live on your Desktop:</p>
+
+        <pre>C:\Users\renkl\Desktop\Cascade_Projects\
+   |-- Drama-sync               <span class="c">(theatre + paraprofessional resume site)</span>
+   |-- Ren_job_code_resume      <span class="c">(an older resume site)</span>
+   |-- Appleseed education      <span class="c">(small education tools)</span>
+   |-- Intervention Helper
+   |-- LLM_Survival             <span class="c">(THIS folder - your guides &amp; tools)</span>
+   `-- ...</pre>
+
+        <p>Each folder is a <strong>project</strong>. Each project gets a copy on the internet at GitHub, and from GitHub it becomes a real shareable web address that anyone can visit.</p>
+
+        <p>To get changes from your computer onto the internet, you use three things together:</p>
+
+        <ul>
+            <li><strong>An IDE</strong> (Integrated Development Environment) &mdash; a fancy text editor. Yours is <strong>Windsurf</strong>. Think of it like Microsoft Word, but for code.</li>
+            <li><strong>An AI assistant inside the IDE</strong> &mdash; <strong>Cascade</strong>. This is the chat panel you talk to. It can read your files and edit them for you when you ask.</li>
+            <li><strong>Git</strong> + <strong>GitHub</strong> &mdash; the system that saves a history of every change and copies that history up to the internet so the public can see your live site.</li>
+        </ul>
+
+        <div class="callout example">
+            <span class="label">Analogy</span>
+            <p>Imagine each project folder is a <strong>scrapbook</strong>. Every time you finish a page, you take a Polaroid of the whole scrapbook and stick it in a separate album (that's a "commit"). Then you mail a copy of the album to a public library (that's a "push to GitHub"). The library has a free display window where anyone can read it (that's "GitHub Pages"). If you ever ruin a scrapbook page, you can flip back through the album to get the old version back. <strong>Nothing is ever truly lost.</strong></p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-2"><span class="num">02</span>The Big Picture in 30 Seconds</h2>
+
+        <p>Here is your entire job, every single day, forever:</p>
+
+        <ol class="steps">
+            <li><strong>Open Windsurf.</strong> Drag your project folder onto its icon, or use <em>File &rarr; Open Folder</em>.</li>
+            <li><strong>Open the chat panel</strong> (Cascade) and tell it, in plain English, what you want changed. Example: <em>"Please add a new bullet under my Winding Creek job that says I trained two new paraprofessionals."</em></li>
+            <li><strong>Look at what it changed.</strong> If it looks right, you're ready to save. If it looks wrong, tell it what's wrong and it will try again.</li>
+            <li><strong>Save</strong> the change permanently &mdash; this is called a <strong>commit</strong>. (One command. The AI can do it for you. We'll cover this.)</li>
+            <li><strong>Publish</strong> the change to the internet &mdash; this is called a <strong>push</strong>. (Also one command. Also the AI can do it for you.)</li>
+            <li><strong>Wait about a minute</strong>, then refresh your live web page to see the change.</li>
+        </ol>
+
+        <p>That's the loop. Every other section of this guide is a deeper explanation of one of those six steps, or a translator for when an error message tries to scare you.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-3"><span class="num">03</span>One-Time Setup</h2>
+
+        <p>You probably already did most of this. Skim it; do whatever isn't already done.</p>
+
+        <h3>3.1 Make sure these programs exist on your computer</h3>
+
+        <table>
+            <tr><th>Program</th><th>What it's for</th><th>Where to get it</th></tr>
+            <tr><td><strong>Windsurf</strong></td><td>The IDE you write in. Includes the Cascade AI chat.</td><td><a class="link" href="https://windsurf.com">windsurf.com</a></td></tr>
+            <tr><td><strong>Git</strong></td><td>The save-history-and-publish system.</td><td><a class="link" href="https://git-scm.com/downloads">git-scm.com/downloads</a></td></tr>
+            <tr><td><strong>A modern web browser</strong></td><td>To view your live websites.</td><td>Chrome, Edge, or Firefox &mdash; any of them.</td></tr>
+            <tr><td><strong>Python</strong> (optional)</td><td>Only needed for the helper scripts in <code>LLM_Survival/tools/</code>. You can skip this.</td><td><a class="link" href="https://www.python.org/downloads/windows/">python.org/downloads/windows/</a> &mdash; check "Add python.exe to PATH" during install.</td></tr>
+        </table>
+
+        <h3>3.2 Make a GitHub account (if you don't already have one)</h3>
+
+        <ol class="steps">
+            <li>Go to <a class="link" href="https://github.com">github.com</a>.</li>
+            <li>Click <em>Sign up</em>.</li>
+            <li>Use your real email (<code>renklamm2@gmail.com</code>) so it matches the one in your resume pages.</li>
+            <li>Pick a username. (Yours is <strong><code>renklamm2</code></strong> &mdash; keep using that.)</li>
+        </ol>
+
+        <h3>3.3 Tell Git who you are (only the very first time on a new computer)</h3>
+
+        <p>Open the <strong>terminal</strong> inside Windsurf (press <kbd>Ctrl</kbd> + <kbd>`</kbd> &mdash; that's the backtick key, just under <kbd>Esc</kbd>) and paste these two lines, one at a time, pressing <kbd>Enter</kbd> after each:</p>
+
+        <pre>git config --global user.name "Lauren Klamm"
+git config --global user.email "renklamm2@gmail.com"</pre>
+
+        <p>Nothing visible will happen. That is correct. It worked.</p>
+
+        <div class="callout tip">
+            <span class="label">Tip</span>
+            <p>You only do step 3.3 <strong>once per computer, forever</strong>. If you ever buy a new computer, do it again on the new one.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-4"><span class="num">04</span>Your Daily Workflow</h2>
+
+        <h3>4.1 Open the project</h3>
+
+        <ol class="steps">
+            <li>Open <strong>Windsurf</strong>.</li>
+            <li>Click <em>File &rarr; Open Folder</em>.</li>
+            <li>Navigate to <code>C:\Users\renkl\Desktop\Cascade_Projects\</code> and pick the project you want to work on (e.g. <code>Drama-sync</code>).</li>
+            <li>Click <em>Select Folder</em>.</li>
+        </ol>
+
+        <p>On the left side you'll see a list of files. The one called <code>index.html</code> is the main resume page. You can click any file to open it.</p>
+
+        <div class="callout warn">
+            <span class="label">Important</span>
+            <p>Only open <strong>one</strong> project folder at a time. Don't open the parent folder <code>Cascade_Projects</code> &mdash; that confuses the AI and the Git tools. Always go one folder deeper, into the specific project.</p>
+        </div>
+
+        <h3>4.2 Open the AI chat (Cascade)</h3>
+
+        <p>Look on the right side of Windsurf. There is a chat panel. If you don't see it, click the <em>Cascade</em> icon in the toolbar, or press <kbd>Ctrl</kbd> + <kbd>L</kbd>.</p>
+
+        <h3>4.3 Ask for what you want</h3>
+
+        <p>Type your request in the chat box and press <kbd>Enter</kbd>. The AI will read your files, propose changes, and either ask before applying them or apply them directly. We'll cover how to ask well in <a class="link" href="#sec-5">Section 5</a>.</p>
+
+        <h3>4.4 Look at the change</h3>
+
+        <p>The AI will tell you which files it changed. To see the result of an HTML change, you have two options:</p>
+
+        <ul>
+            <li><strong>Quick preview:</strong> ask the AI <em>"Open a browser preview of <code>index.html</code>"</em> &mdash; it can launch one for you.</li>
+            <li><strong>Real preview:</strong> in Windows Explorer, double-click the HTML file. It opens in your browser as if it were a real web page.</li>
+        </ul>
+
+        <h3>4.5 Save and publish</h3>
+
+        <p>When you like the change, ask the AI to save and publish it. See <a class="link" href="#sec-6">Section 6</a>.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-5"><span class="num">05</span>How to Talk to the AI Assistant</h2>
+
+        <p>The AI is very smart but very literal. It does best with <strong>specific, single-task</strong> requests. Vague requests get vague results.</p>
+
+        <h3>5.1 The "good prompt" recipe</h3>
+
+        <p>A good prompt has three parts:</p>
+
+        <ol>
+            <li><strong>What file or section</strong> &mdash; "On <code>index.html</code>, in the Professional Experience section..."</li>
+            <li><strong>What action</strong> &mdash; "...add a new bullet to the Winding Creek job..."</li>
+            <li><strong>The exact words you want, or a clear description</strong> &mdash; "...that says: <em>Trained two incoming paraprofessionals on Amplify mCLASS data entry.</em>"</li>
+        </ol>
+
+        <div class="callout example">
+            <span class="label">Good prompt</span>
+            <p>"On <code>index.html</code> in the Drama-sync project, in the Education &amp; Certifications section, please add a new line that says <strong>Reading Specialist Endorsement</strong> &mdash; in progress, expected Spring 2027. Match the styling of the other education items. Then commit and push."</p>
+        </div>
+
+        <div class="callout danger">
+            <span class="label">Bad prompt</span>
+            <p>"Update my resume." (Update what? Which one? With what information? The AI will either guess wrong or ask 5 follow-up questions.)</p>
+        </div>
+
+        <h3>5.2 Tell the AI to follow your survival kit</h3>
+
+        <p>The most powerful single sentence you can say at the start of a session:</p>
+
+        <div class="callout tip">
+            <span class="label">Copy &amp; paste</span>
+            <p>"Please read the files in <code>C:\Users\renkl\Desktop\Cascade_Projects\LLM_Survival\</code> before you do anything. Follow <code>HTML_STYLE_GUIDE.md</code>, <code>EDU_GLOSSARY_AND_VOICE.md</code>, and <code>LAUREN_FACTS.md</code> exactly. When you're done, commit using the rules in <code>GIT_COMMIT_GUIDE.md</code>."</p>
+        </div>
+
+        <p>That tells the AI to use the conventions you've already written down, instead of inventing new ones.</p>
+
+        <h3>5.3 Things to say to the AI</h3>
+
+        <ul>
+            <li><strong>"Show me the diff first."</strong> Makes it show the change before saving.</li>
+            <li><strong>"Don't push yet."</strong> Saves locally but waits before publishing online.</li>
+            <li><strong>"Match the existing style."</strong> Keeps the page looking like the rest.</li>
+            <li><strong>"Ask me before changing anything else."</strong> Stops it from over-editing.</li>
+            <li><strong>"Undo your last change."</strong> If you don't like it.</li>
+            <li><strong>"What did you just change?"</strong> Make it summarize.</li>
+        </ul>
+
+        <h3>5.4 Things to NEVER say</h3>
+
+        <ul>
+            <li><strong>"Use a real student's name."</strong> Never. Federal law (FERPA) protects student data. The AI knows this and will refuse, but don't ask in the first place.</li>
+            <li><strong>"Force-push."</strong> A force-push can erase your saved history. Never authorize one.</li>
+            <li><strong>"Just delete the .git folder."</strong> That deletes all your saved history.</li>
+            <li><strong>"Make it look like [some other website]."</strong> Your resume has a deliberate consistent style. Don't redesign it on a whim &mdash; you'll lose its coherence.</li>
+        </ul>
+
+        <h3>5.5 If the AI proposes something you don't understand</h3>
+
+        <p>Just say so. "I don't understand what that means. Explain it like I'm not a programmer." The AI will rephrase. Do <strong>not</strong> approve a change you don't understand.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-6"><span class="num">06</span>Saving Your Work (commit) and Publishing It (push)</h2>
+
+        <h3>6.1 Plain English: what is a commit? what is a push?</h3>
+
+        <ul>
+            <li>A <strong>commit</strong> is a "save point" with a label. After you commit, the change is permanently in your project history. You can always come back to it. Commits live <em>on your computer only</em>.</li>
+            <li>A <strong>push</strong> uploads your saved commits to GitHub on the internet. After a push, your live website updates automatically.</li>
+        </ul>
+
+        <p>Think of it as <em>save</em> (commit) then <em>upload</em> (push).</p>
+
+        <h3>6.2 The easy way: ask the AI to do it</h3>
+
+        <p>After you're happy with the change, just say:</p>
+
+        <div class="callout example">
+            <span class="label">Say to the AI</span>
+            <p>"Commit and push these changes. Use a clear commit message that describes what changed."</p>
+        </div>
+
+        <p>The AI will choose a good message (something like <em>"Add Reading Specialist Endorsement to Education section"</em>), run the commands, and tell you when it's done. That's it.</p>
+
+        <h3>6.3 The "I want to do it myself" way</h3>
+
+        <p>Open the terminal in Windsurf (<kbd>Ctrl</kbd> + <kbd>`</kbd>) and type these four commands, one at a time, pressing <kbd>Enter</kbd> after each:</p>
+
+        <pre><span class="c"># See what changed</span>
+git status
+
+<span class="c"># Mark all changes as ready to save</span>
+git add .
+
+<span class="c"># Save them, with a clear label</span>
+git commit -m <span class="y">"Add Reading Specialist Endorsement to Education section"</span>
+
+<span class="c"># Upload to GitHub (publishes the live site)</span>
+git push</pre>
+
+        <h3>6.4 Rules for commit messages</h3>
+
+        <table>
+            <tr><th>Do</th><th>Don't</th></tr>
+            <tr><td>Start with a verb: <em>Add, Update, Fix, Correct, Remove</em></td><td>Don't write <em>"update"</em>, <em>"fix"</em>, <em>"WIP"</em>, or <em>"asdf"</em></td></tr>
+            <tr><td>Say what changed: <em>"Update email to renklamm2@gmail.com"</em></td><td>Don't be vague: <em>"Update file"</em></td></tr>
+            <tr><td>Keep it under one sentence</td><td>Don't write paragraphs</td></tr>
+        </table>
+
+        <div class="callout warn">
+            <span class="label">If git push fails</span>
+            <p>Sometimes Git says <em>"updates were rejected"</em>. That means the GitHub copy is ahead of yours. Run <code>git pull --rebase</code>, then <code>git push</code>. If that produces another scary error, <strong>stop</strong> and ask the AI: <em>"git pull --rebase produced this output, please walk me through it: [paste output]"</em>.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-7"><span class="num">07</span>Looking at Your Live Website</h2>
+
+        <p>After you push, GitHub takes about <strong>30 to 90 seconds</strong> to rebuild and update your live site.</p>
+
+        <p>Your live URLs follow this pattern:</p>
+
+        <pre>https://renklamm2.github.io/<span class="y">[repository-name]</span>/</pre>
+
+        <p>For example, the Drama-sync project (whose repository on GitHub is called <code>Drama</code>) lives at:</p>
+
+        <pre>https://renklamm2.github.io/Drama/</pre>
+
+        <h3>7.1 If the page didn't update</h3>
+
+        <ol class="steps">
+            <li><strong>Wait another minute.</strong> GitHub Pages can take up to 2 minutes for big changes.</li>
+            <li><strong>Hard refresh</strong> your browser. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>. This forces it to ignore cached old versions.</li>
+            <li><strong>Check the push worked.</strong> In the terminal, run <code>git log --oneline -3</code>. Your latest message should be at the top.</li>
+            <li><strong>Check GitHub directly.</strong> Open <code>https://github.com/renklamm2/Drama</code> (or whichever repo). The newest commit at the top should match yours. If it does, the deploy is in progress.</li>
+        </ol>
+
+        <h3>7.2 If you see a 404 page</h3>
+
+        <p>That means the file you're trying to view doesn't exist at that address. Check the file name spelling exactly &mdash; URLs are case-sensitive. <code>Index.html</code> is <strong>not</strong> the same as <code>index.html</code>.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-8"><span class="num">08</span>When Something Goes Wrong</h2>
+
+        <p>This is the most useful section. Bookmark it. The error message is rarely as bad as it looks.</p>
+
+        <h3>8.1 "fatal: not a git repository"</h3>
+        <p><strong>Translation:</strong> You're in the wrong folder. Git only works inside a project folder.<br>
+        <strong>Fix:</strong> In Windsurf, do <em>File &rarr; Open Folder</em> and pick a real project folder (not your Desktop, not <code>Cascade_Projects</code>).</p>
+
+        <h3>8.2 "Author identity unknown"</h3>
+        <p><strong>Translation:</strong> Git doesn't know who you are.<br>
+        <strong>Fix:</strong> Run the two <code>git config</code> lines from <a class="link" href="#sec-3">Section 3.3</a>.</p>
+
+        <h3>8.3 "Updates were rejected because the remote contains work that you do not have"</h3>
+        <p><strong>Translation:</strong> GitHub has changes you don't have locally. (Maybe you edited something on the GitHub website, or on another computer.)<br>
+        <strong>Fix:</strong> Run <code>git pull --rebase</code>, then <code>git push</code>. If a "merge conflict" message appears, <strong>stop</strong> and ask the AI for help &mdash; do not guess.</p>
+
+        <h3>8.4 "nothing to commit, working tree clean"</h3>
+        <p><strong>Translation:</strong> There were no changes to save. This is not an error.<br>
+        <strong>Fix:</strong> Nothing. You're done.</p>
+
+        <h3>8.5 "Permission denied" or "could not read from remote repository"</h3>
+        <p><strong>Translation:</strong> GitHub doesn't believe you're you. Your login expired or wasn't set up.<br>
+        <strong>Fix:</strong> Don't try to fix this manually. Ask the AI: <em>"Git push is failing with a permission error, please walk me through re-authenticating."</em></p>
+
+        <h3>8.6 The AI made a change I hate</h3>
+        <p><strong>Fix (before you committed):</strong> Say to the AI: <em>"Undo that last change."</em><br>
+        <strong>Fix (after you committed but before you pushed):</strong> Say: <em>"Revert the last commit."</em><br>
+        <strong>Fix (after you pushed):</strong> Say: <em>"Revert the last commit and push the revert."</em> Git will <strong>add a new commit that undoes the bad one</strong> &mdash; your history stays intact.</p>
+
+        <h3>8.7 The website looks completely broken</h3>
+        <ol class="steps">
+            <li>Don't panic. Your old version is still saved in Git.</li>
+            <li>Tell the AI: <em>"Show me the most recent 5 commits, and revert to the one before things broke. Then push."</em></li>
+            <li>Wait a minute. Refresh. The site is back.</li>
+        </ol>
+
+        <h3>8.8 I closed Windsurf without saving</h3>
+        <p>Windsurf saves files automatically as you go. <strong>However</strong>, file-saves are not the same as Git commits. If you only saved the file but didn't commit, you still have the change &mdash; just commit it now. If you only had a chat with the AI but never approved any changes, nothing was saved; that's fine.</p>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-9"><span class="num">09</span>The Files In Your <code>LLM_Survival</code> Folder</h2>
+
+        <p>This folder is the AI's <em>cheat sheet</em>. You normally don't open these &mdash; you tell the AI to read them.</p>
+
+        <table>
+            <tr><th>File</th><th>What it is</th></tr>
+            <tr><td><code>README.md</code></td><td>Index of the survival kit. The AI reads this first.</td></tr>
+            <tr><td><code>LAUREN_FACTS.md</code></td><td>Hard facts about you (name, contact, employer, credentials) so the AI doesn't make things up.</td></tr>
+            <tr><td><code>HTML_STYLE_GUIDE.md</code></td><td>How to build new resume pages in your house style.</td></tr>
+            <tr><td><code>EDU_GLOSSARY_AND_VOICE.md</code></td><td>Education terminology, FERPA rules, and your writing voice.</td></tr>
+            <tr><td><code>GIT_COMMIT_GUIDE.md</code></td><td>How the AI should save and push your work.</td></tr>
+            <tr><td><code>DEPLOY_GITHUB_PAGES.md</code></td><td>How to publish a new project as a live website.</td></tr>
+            <tr><td><code>tools/commit.ps1</code></td><td>A safe, automated commit-and-push script.</td></tr>
+            <tr><td><code>tools/new_page.py</code></td><td>Builds a brand-new HTML resume page from your template.</td></tr>
+            <tr><td><code>tools/check_page.py</code></td><td>Scans an HTML page for style mistakes and FERPA risks before you publish.</td></tr>
+            <tr><td><code>SURVIVAL_GUIDE.html</code></td><td><strong>This file.</strong> Your user manual.</td></tr>
+        </table>
+
+        <div class="callout tip">
+            <span class="label">If a fact about you ever changes</span>
+            <p>(new job, new credential, new email) &mdash; tell the AI: <em>"Please update <code>LAUREN_FACTS.md</code> in <code>LLM_Survival</code> with this new information, then commit it."</em> That keeps your single source of truth current.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <h2 id="sec-10"><span class="num">10</span>Glossary</h2>
+
+        <p>Every weird word, in plain English. Alphabetical.</p>
+
+        <table>
+            <tr><th>Word</th><th>Plain English</th></tr>
+            <tr><td><strong>branch</strong></td><td>A parallel version of your project. You almost always work on the <code>main</code> branch. Don't worry about other branches.</td></tr>
+            <tr><td><strong>Cascade</strong></td><td>The AI assistant inside Windsurf. The chat panel.</td></tr>
+            <tr><td><strong>commit</strong></td><td>A save point with a label. Lives only on your computer until you push.</td></tr>
+            <tr><td><strong>CSS</strong></td><td>The language that makes a webpage look pretty (colors, fonts, spacing). Hidden inside a <code>&lt;style&gt;</code> block in your HTML files.</td></tr>
+            <tr><td><strong>FERPA</strong></td><td>The federal law that protects student education records. You may not publish identifiable student data. Ever.</td></tr>
+            <tr><td><strong>file path</strong></td><td>The full address of a file on your computer. E.g. <code>C:\Users\renkl\Desktop\Cascade_Projects\Drama-sync\index.html</code>.</td></tr>
+            <tr><td><strong>fork / clone</strong></td><td>Two ways to get a copy of someone else's project. You probably won't need either.</td></tr>
+            <tr><td><strong>Git</strong></td><td>The save-history-and-publish system installed on your computer.</td></tr>
+            <tr><td><strong>GitHub</strong></td><td>The website where your project history lives online.</td></tr>
+            <tr><td><strong>GitHub Pages</strong></td><td>GitHub's free service that turns your project files into a live public website.</td></tr>
+            <tr><td><strong>HTML</strong></td><td>The language that defines what's on a web page (text, headings, links). Your resume is one HTML file.</td></tr>
+            <tr><td><strong>IDE</strong></td><td>Integrated Development Environment. A fancy text editor for code. Yours is Windsurf.</td></tr>
+            <tr><td><strong>index.html</strong></td><td>The default "main page" file of any website folder.</td></tr>
+            <tr><td><strong>LLM</strong></td><td>Large Language Model. The brain behind the AI assistant.</td></tr>
+            <tr><td><strong>main</strong></td><td>The default branch name. Where your real work lives.</td></tr>
+            <tr><td><strong>Markdown (<code>.md</code>)</strong></td><td>A simple text format used for written guides like your <code>README.md</code>. Not code.</td></tr>
+            <tr><td><strong>merge conflict</strong></td><td>Git can't figure out how to combine two changes. Stop and ask the AI for help.</td></tr>
+            <tr><td><strong>origin</strong></td><td>Git's nickname for the GitHub copy of your project.</td></tr>
+            <tr><td><strong>PowerShell</strong></td><td>The command-line program on Windows where you type Git commands.</td></tr>
+            <tr><td><strong>prompt</strong></td><td>What you type to the AI.</td></tr>
+            <tr><td><strong>pull</strong></td><td>Download the latest changes from GitHub to your computer.</td></tr>
+            <tr><td><strong>push</strong></td><td>Upload your committed changes from your computer to GitHub.</td></tr>
+            <tr><td><strong>repository (repo)</strong></td><td>One project's folder, tracked by Git. Each project = one repo.</td></tr>
+            <tr><td><strong>revert</strong></td><td>Undo a commit by adding a new commit that does the opposite. Safe.</td></tr>
+            <tr><td><strong>terminal</strong></td><td>The text window where you type commands. Inside Windsurf: <kbd>Ctrl</kbd> + <kbd>`</kbd>.</td></tr>
+            <tr><td><strong>Windsurf</strong></td><td>Your IDE.</td></tr>
+        </table>
+
+        <hr class="divider">
+
+        <!-- ===================================================== -->
+        <h2 id="sec-11"><span class="num">11</span>Cheat Sheet</h2>
+
+        <p>This is the part to print and tape next to your monitor. Everything else is just background.</p>
+
+        <div class="cheat">
+            <h3>The Six-Step Loop</h3>
+            <ol>
+                <li><strong>Open Windsurf</strong> &rarr; <em>File &rarr; Open Folder</em> &rarr; pick a project.</li>
+                <li><strong>Open the AI chat</strong> (right side, or <kbd>Ctrl</kbd>+<kbd>L</kbd>).</li>
+                <li><strong>Tell the AI what you want</strong>, plainly and specifically. One change at a time.</li>
+                <li><strong>Look at the change.</strong> If wrong, say <em>"undo"</em> and try again.</li>
+                <li><strong>Save and publish:</strong> say <em>"commit and push with a clear message."</em></li>
+                <li><strong>Wait 1 minute</strong>, then refresh your live website (hard-refresh: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>).</li>
+            </ol>
+
+            <h4>Magic First Sentence Each Session</h4>
+            <p>"Please read the files in <code>C:\Users\renkl\Desktop\Cascade_Projects\LLM_Survival\</code> before you do anything, and follow them strictly."</p>
+
+            <h4>Manual Commit (if you ever want to)</h4>
+            <ul>
+                <li><code>git status</code> &mdash; see what changed</li>
+                <li><code>git add .</code> &mdash; mark all changes for saving</li>
+                <li><code>git commit -m "Clear description of change"</code></li>
+                <li><code>git push</code> &mdash; upload to GitHub</li>
+                <li><code>git log --oneline -5</code> &mdash; see your recent commits</li>
+            </ul>
+
+            <h4>Never</h4>
+            <ul>
+                <li><strong>Never</strong> approve <code>git push --force</code>.</li>
+                <li><strong>Never</strong> publish a real student's name or score.</li>
+                <li><strong>Never</strong> approve a change you don't understand &mdash; ask the AI to explain it first.</li>
+                <li><strong>Never</strong> delete the hidden <code>.git</code> folder inside a project.</li>
+            </ul>
+
+            <h4>If Stuck</h4>
+            <p>Copy the error message into the AI chat and ask: <em>"What does this mean and what should I do?"</em> The AI is much better at translating Git errors than you need to be.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Action button (hidden on print) -->
+<div class="actions no-print">
+    <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+</body>
+</html>
